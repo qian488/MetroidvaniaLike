@@ -14,7 +14,7 @@ public class Player : Entity
     public PlayerSkillManager skillManager { get; private set; }
 
     #region State Variables
-    // ToDo: ÓÅ»¯×´Ì¬»ú
+    // ToDo: ï¿½Å»ï¿½×´Ì¬ï¿½ï¿½
     public PlayerIdleState idleState { get; private set; }
     public PlayerMoveState moveState { get; private set; }
     public PlayerJumpState jumpState { get; private set; }
@@ -26,6 +26,10 @@ public class Player : Entity
     public PlayerJumpAttackState jumpAttackState { get; private set; }
     public PlayerDeadState deadState { get; private set; }
     public PlayerCounterAttackState counterAttackState { get; private set; }
+    public PlayerDoubleJumpState doubleJumpState { get; private set; }
+    public PlayerHurtState hurtState { get; private set; }
+    public PlayerHeavyAttackState heavyAttackState { get; private set; }
+    public PlayerAirAttackState airAttackState { get; private set; }
     #endregion
 
     [Header("Attack details")]
@@ -33,6 +37,7 @@ public class Player : Entity
     public Vector2 jumpAttackVelocity;
     public float attackVelocityDuration = 0.1f;
     public float comboResetTime = 1f;
+    public float heavyAttackHoldTime = 0.25f;
     private Coroutine queueAttackCo;
 
     [Header("Movement details")]
@@ -46,6 +51,16 @@ public class Player : Entity
     [Space]
     public float dashSpeed = 15f;
     public float dashDuration = 0.2f;
+
+    [Header("Jump optimization")]
+    public float coyoteTime = 0.1f;
+    public float jumpBufferTime = 0.1f;
+    [Range(0, 1)]
+    public float variableJumpCutMultiplier = 0.5f;
+
+    [HideInInspector] public float coyoteTimer;
+    [HideInInspector] public float jumpBufferTimer;
+    [HideInInspector] public bool canDoubleJump;
 
     public Vector2 moveInput { get; private set; }
 
@@ -68,17 +83,36 @@ public class Player : Entity
         jumpAttackState = new PlayerJumpAttackState(this, stateMachine, "JumpAttack");
         deadState = new PlayerDeadState(this, stateMachine, "Dead");
         counterAttackState = new PlayerCounterAttackState(this, stateMachine, "CounterAttack");
+        doubleJumpState = new PlayerDoubleJumpState(this, stateMachine, "JumpFall");
+        hurtState = new PlayerHurtState(this, stateMachine, "Hurt");
+        heavyAttackState = new PlayerHeavyAttackState(this, stateMachine, "BasicAttack");
+        airAttackState = new PlayerAirAttackState(this, stateMachine, "BasicAttack");
     }
 
     protected override void Start()
     {
         base.Start();
+
+        health.OnHeavyDamageReceived += OnHeavyDamageReceived;
+
         stateMachine.Initialize(idleState);
+    }
+
+    private void OnHeavyDamageReceived(float damage)
+    {
+        if (stateMachine.CurrentState == deadState || stateMachine.CurrentState == hurtState) return;
+        stateMachine.ChangeState(hurtState);
     }
 
     protected override void Update()
     {
         base.Update();
+
+        if (groundDetected)
+        {
+            coyoteTimer = coyoteTime;
+            canDoubleJump = true;
+        }
     }
 
     public override void EntityDeath()
@@ -145,7 +179,18 @@ public class Player : Entity
         input.Player.Movement.performed += ctx => moveInput = ctx.ReadValue<Vector2>();
         input.Player.Movement.canceled += ctx => moveInput = Vector2.zero;
 
-        input.Player.ToggleSkillTreeUI.performed += ctx => ui.ToggleSkillTreeUI();
+        // input.Player.ToggleSkillTreeUI.performed += ctx => ui.ToggleSkillTreeUI(); // Skill tree deprecated
+
+        var timeEchoAction = input.asset.FindAction("TimeEcho");
+        if (timeEchoAction != null)
+            timeEchoAction.performed += ctx => UseTimeEcho();
+    }
+
+    private void UseTimeEcho()
+    {
+        if (skillManager.timeEcho == null) return;
+        if (stateMachine.CurrentState == deadState || stateMachine.CurrentState == dashState) return;
+        skillManager.timeEcho.UseEcho(transform.position, facingDirection);
     }
 
     private void OnDisable()

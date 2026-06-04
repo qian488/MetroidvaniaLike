@@ -47,7 +47,7 @@ public class EntityStatusHandler : MonoBehaviour
 
         StartCoroutine(BurnEffectCo(reducedDuration, fireDamage));
     }
-    // ToDo: ½«È¼ÉÕ¸ÄÎª¶¾ËØÐ§¹û£¬³ÖÐøÉËº¦£¬»ðÑæÉËº¦Ê¹ÓÃÌØÐ§µÄ¼¼ÄÜ
+    // ToDo: ï¿½ï¿½È¼ï¿½Õ¸ï¿½Îªï¿½ï¿½ï¿½ï¿½Ð§ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ëºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ëºï¿½Ê¹ï¿½ï¿½ï¿½ï¿½Ð§ï¿½Ä¼ï¿½ï¿½ï¿½
     private IEnumerator BurnEffectCo(float duration, float totalDamage)
     {
         currentEffect = ElementType.Fire;
@@ -88,11 +88,16 @@ public class EntityStatusHandler : MonoBehaviour
         electrifyCo = StartCoroutine(ElectrifyEffectCo(duration));
     }
 
-    private void StopElectrifyEffect()
+    public void ClearStatusEffects()
     {
         currentEffect = ElementType.None;
         currentCharge = 0;
         entityVFX.StopAllVFX();
+    }
+
+    private void StopElectrifyEffect()
+    {
+        ClearStatusEffects();
     }
 
     private void DoLightningStrike(float damage)

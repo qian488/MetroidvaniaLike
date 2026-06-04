@@ -14,9 +14,29 @@ public class PlayerAirState : PlayerState
             player.SetVelocity(player.moveInput.x * (player.moveSpeed * player.airControlFactor), rb.linearVelocity.y);
         }
 
+        if (input.Player.Jump.WasPressedThisFrame())
+        {
+            if (player.coyoteTimer > 0)
+            {
+                player.coyoteTimer = 0;
+                stateMachine.ChangeState(player.jumpState);
+            }
+            else if (player.canDoubleJump)
+            {
+                stateMachine.ChangeState(player.doubleJumpState);
+            }
+            else
+            {
+                player.jumpBufferTimer = player.jumpBufferTime;
+            }
+        }
+
         if (input.Player.Attack.WasPerformedThisFrame())
         {
-            stateMachine.ChangeState(player.jumpAttackState);
+            if (player.moveInput.y < -0.5f)
+                stateMachine.ChangeState(player.jumpAttackState);
+            else
+                stateMachine.ChangeState(player.airAttackState);
         }
     }
 }

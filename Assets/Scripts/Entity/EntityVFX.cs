@@ -25,7 +25,7 @@ public class EntityVFX : MonoBehaviour
     private Color originalHitVFXColor;
     private Coroutine statusVFXCo;
 
-    // ToDo:目前法术效果先用SpriteRenderer的颜色来占位实现，后续可以考虑使用ParticleSystem来实现更复杂的效果。
+    // ToDo:目前锟斤拷锟斤拷效锟斤拷锟斤拷锟斤拷SpriteRenderer锟斤拷锟斤拷色锟斤拷占位实锟街ｏ拷锟斤拷锟斤拷锟斤拷锟皆匡拷锟斤拷使锟斤拷ParticleSystem锟斤拷实锟街革拷锟斤拷锟接碉拷效锟斤拷锟斤拷
 
     private void Awake()
     {
@@ -126,7 +126,10 @@ public class EntityVFX : MonoBehaviour
     private IEnumerator OnDamageVFXCo()
     {
         sr.material = onDamageMaterial;
-        yield return new WaitForSeconds(onDamageDuration);
+        sr.color = Color.white;
+        yield return new WaitForSeconds(onDamageDuration * 0.5f);
+        sr.color = Color.white;
+        yield return new WaitForSeconds(onDamageDuration * 0.5f);
         sr.material = originalMaterial;
     }
 }

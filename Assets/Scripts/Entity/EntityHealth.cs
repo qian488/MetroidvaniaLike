@@ -25,6 +25,9 @@ public class EntityHealth : MonoBehaviour, IDamageable
     [Header("On Heavy Damage")]
     [Range(0,1)]
     [SerializeField] private float heavyDamageThreshold = 0.3f; // Percentage of maxHp to trigger heavy damage effects
+
+    [Header("Damage numbers")]
+    [SerializeField] private GameObject damageNumberPrefab;
     
     
 
@@ -41,9 +44,13 @@ public class EntityHealth : MonoBehaviour, IDamageable
         InvokeRepeating(nameof(RegenerateHealth), 0, regenInterval);
     }
 
+    public bool isInvulnerable { get; set; }
+
+    public System.Action<float> OnHeavyDamageReceived;
+
     public virtual bool TakeDamage(float damage, float elementalDamage, ElementType elementType, Transform damageDealer)
     {
-        if (isDead) return false;
+        if (isDead || isInvulnerable) return false;
 
         if (AttackEvaded())
         {
@@ -87,6 +94,12 @@ public class EntityHealth : MonoBehaviour, IDamageable
         IncreaseHealth(regenAmount);
     }
 
+    public void SpawnDamageNumber(float damage, bool isCrit, Color? elementColor = null)
+    {
+        if (damageNumberPrefab == null) return;
+        DamageNumber.SpawnAt(damageNumberPrefab, transform.position, damage, isCrit, elementColor);
+    }
+
     public void IncreaseHealth(float healthAmount)
     {
         if(isDead) return;
@@ -103,6 +116,10 @@ public class EntityHealth : MonoBehaviour, IDamageable
         entityVFX?.PlayOnDamageVFX();
         currentHealth -= damage;
         UpdateHealthBar();
+
+        if (IsHeavyDamage(damage))
+            OnHeavyDamageReceived?.Invoke(damage);
+
         if (currentHealth <= 0)
         {
             Die();
@@ -138,5 +155,5 @@ public class EntityHealth : MonoBehaviour, IDamageable
 
     private bool IsHeavyDamage(float damage) => (damage / entityStats.GetMaxHealth()) >= heavyDamageThreshold;
 
-    // ToDo: ÇáÖØ¹¥»÷µÄÅÐ¶¨ÐèÒªÐÞ¸Ä£¬Ä¿Ç°ÏÈÊ¹ÓÃ¹¥»÷Ôì³ÉµÄÉËº¦±ÈÀýÀ´ÅÐ¶Ï
+    // ToDo: ï¿½ï¿½ï¿½Ø¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶ï¿½ï¿½ï¿½Òªï¿½Þ¸Ä£ï¿½Ä¿Ç°ï¿½ï¿½Ê¹ï¿½Ã¹ï¿½ï¿½ï¿½ï¿½ï¿½Éµï¿½ï¿½Ëºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶ï¿½
 }

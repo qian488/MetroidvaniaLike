@@ -11,6 +11,10 @@ public class PlayerDashState : PlayerState
     {
         base.Enter();
 
+        skillManager.dash.OnStartEffect();
+
+        player.health.isInvulnerable = true;
+
         dashDirection = (player.moveInput.x != 0) ? (int)player.moveInput.x : player.facingDirection;
         stateTimer = player.dashDuration;
 
@@ -41,6 +45,11 @@ public class PlayerDashState : PlayerState
     public override void Exit()
     {
         base.Exit();
+
+        player.health.isInvulnerable = false;
+
+        skillManager.dash.OnEndEffect();
+
         player.SetVelocity(0, 0); // Reset velocity after dash
         rb.gravityScale = originalGravityScale; // Restore gravity scale
     }

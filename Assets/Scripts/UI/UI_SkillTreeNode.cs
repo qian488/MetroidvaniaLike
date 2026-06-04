@@ -53,6 +53,8 @@ public class UI_SkillTreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
         skillTree.RemoveSkillPoints(skillData.cost);
         connectionHandler.UnlockConnectionImage(true);
+
+        skillTree.skillManager.GetSkillByType(skillData.skillType).SetSkillUpgrade(skillData.upgradeData);
     }
 
     private bool CanBeUnlocked()

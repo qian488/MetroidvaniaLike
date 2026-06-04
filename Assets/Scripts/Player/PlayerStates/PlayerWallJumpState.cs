@@ -10,6 +10,7 @@ public class PlayerWallJumpState : PlayerState
     {
         base.Enter();
         player.SetVelocity(player.wallJumpForce.x * -player.facingDirection, player.wallJumpForce.y);
+        player.coyoteTimer = 0;
     }
 
     public override void Update()

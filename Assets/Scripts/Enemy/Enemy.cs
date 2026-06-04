@@ -75,6 +75,23 @@ public class Enemy : Entity
         stateMachine.ChangeState(battleState);
     }
 
+    public void ForceRetarget(Transform newTarget)
+    {
+        this.player = newTarget;
+        if (stateMachine.CurrentState != battleState && stateMachine.CurrentState != attackState)
+        {
+            stateMachine.ChangeState(battleState);
+        }
+    }
+
+    public void ClearCloneTarget(Transform clone)
+    {
+        if (player == clone)
+        {
+            player = null;
+        }
+    }
+
     public Transform GetPlayerReference()
     {
         player ??= PlayerDetected().transform;

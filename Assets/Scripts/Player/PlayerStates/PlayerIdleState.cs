@@ -16,6 +16,8 @@ public class PlayerIdleState : PlayerGroundState
     {
         base.Update();
 
+        if (stateMachine.CurrentState != this) return;
+
         if (player.moveInput.x == player.facingDirection && player.wallDetected) return;
 
         if (player.moveInput.x != 0)

@@ -11,7 +11,8 @@ public class Entity : MonoBehaviour
     public Animator animator { get; private set; }
     public Rigidbody2D rb { get; private set; }
     public EntityStats stats { get; private set; }
-    
+    public EntityHealth health { get; private set; }
+
     protected StateMachine stateMachine;
 
 
@@ -39,6 +40,7 @@ public class Entity : MonoBehaviour
         animator = GetComponentInChildren<Animator>();
         rb = GetComponent<Rigidbody2D>();
         stats = GetComponent<EntityStats>();
+        health = GetComponent<EntityHealth>();
 
         stateMachine = new StateMachine();
         

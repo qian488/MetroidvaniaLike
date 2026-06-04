@@ -12,13 +12,20 @@ public class PlayerFallState : PlayerAirState
 
         if (player.groundDetected)
         {
-            stateMachine.ChangeState(player.idleState);
+            if (player.jumpBufferTimer > 0)
+            {
+                player.jumpBufferTimer = 0;
+                stateMachine.ChangeState(player.jumpState);
+            }
+            else
+            {
+                stateMachine.ChangeState(player.idleState);
+            }
         }
 
         if (player.wallDetected)
         {
             stateMachine.ChangeState(player.wallSlideState);
         }
-
-    }    
+    }
 }

@@ -10,6 +10,8 @@ public class PlayerMoveState : PlayerGroundState
     {
         base.Update();
 
+        if (stateMachine.CurrentState != this) return;
+
         if(player.moveInput.x == 0 || player.wallDetected)
         {
             stateMachine.ChangeState(player.idleState);

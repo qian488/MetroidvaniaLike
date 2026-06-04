@@ -23,6 +23,12 @@ public abstract class PlayerState : EntityState
     {
         base.Update();
 
+        if (player.coyoteTimer > 0)
+            player.coyoteTimer -= Time.deltaTime;
+
+        if (player.jumpBufferTimer > 0)
+            player.jumpBufferTimer -= Time.deltaTime;
+
         if (input.Player.Dash.WasPerformedThisFrame() && CanDash())
         {
             skillManager.dash.SetSkillOnCooldown();
